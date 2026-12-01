@@ -53,6 +53,7 @@ config_path = "/config"
 # Plex drops to the ids it reads from PLEX_UID and PLEX_GID, so it runs as the operator
 # and its files share an owner with the adapter that reads them beside it.
 user_mode   = { uid_env = "PLEX_UID", gid_env = "PLEX_GID" }
+shape       = "render"
 # Two core names out of the published vocabulary and one of this plugin's own.
 # The core pair is the whole point: `identity.source` has exactly one bundled
 # declarer, so this is where substituting a plugin for a bundled service is worth
