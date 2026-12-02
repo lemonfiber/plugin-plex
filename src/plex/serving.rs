@@ -45,7 +45,7 @@ impl Library for Plex {
             TitleKind::Movies => FILMS,
             TitleKind::Tv => SERIES,
             TitleKind::Music => ALBUMS,
-            TitleKind::Books | TitleKind::Audiobooks | TitleKind::Podcasts => {
+            TitleKind::Books | TitleKind::Comics | TitleKind::Audiobooks | TitleKind::Podcasts => {
                 return Err(Self::unsupported(&format!(
                     "Plex keeps no library of {}",
                     kind.media_type()
