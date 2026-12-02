@@ -33,7 +33,7 @@
           {"advanced": true, "default": "", "group": "extras", "hidden": false, "id": "GlobalMusicVideoPath", "label": "Global music videos path", "summary": "A global path to music videos for all music libraries.", "type": "text", "value": ""},
           {"advanced": true, "default": false, "group": "library", "hidden": false, "id": "iTunesSharingEnabled", "label": "Enable iTunes plugin", "summary": "A server restart is required for a change to take effect.", "type": "bool", "value": false},
           {"advanced": true, "default": "", "group": "library", "hidden": false, "id": "iTunesLibraryXmlPath", "label": "iTunes library XML path", "summary": "", "type": "text", "value": ""},
-          {"advanced": false, "default": "", "group": "", "hidden": true, "id": "MachineIdentifier", "label": "A unique identifier for the machine", "summary": "", "type": "text", "value": "a95cc3d6-8856-4cea-a2f1-ee7d87806c4a"},
+          {"advanced": false, "default": "", "group": "", "hidden": true, "id": "MachineIdentifier", "label": "A unique identifier for the machine", "summary": "", "type": "text", "value": "b937310d-f17a-4aa3-a288-cfcff6b7496a"},
           {"advanced": false, "default": true, "group": "", "hidden": true, "id": "AllowHighOutputBitrates", "label": "", "summary": "", "type": "bool", "value": true},
           {"advanced": false, "default": "/web", "group": "network", "hidden": true, "id": "ConfigurationUrl", "label": "Web Manager URL", "summary": "", "type": "text", "value": "/web"},
           {"advanced": false, "default": false, "group": "", "hidden": true, "id": "AcceptedEULA", "label": "Has the user accepted the EULA", "summary": "", "type": "bool", "value": false},
@@ -42,6 +42,7 @@
           {"advanced": false, "default": "0x0", "group": "", "hidden": true, "id": "TranscoderVideoResolutionLimit", "label": "Maximum video output resolution for the transcoder", "summary": "", "type": "text", "value": "0x0"},
           {"advanced": false, "default": 100, "group": "", "hidden": true, "id": "TranscoderPhotoFileSizeLimitMiB", "label": "", "summary": "", "type": "int", "value": 100},
           {"advanced": false, "default": true, "group": "network", "hidden": true, "id": "EnableIPv6", "label": "", "summary": "", "type": "bool", "value": true},
+          {"advanced": true, "default": "dualstack", "enumValues": "v4only:IPv4 Only|v6only:IPv6 Only|dualstack:IPv4 and IPv6", "group": "network", "hidden": false, "id": "IPNetworkType", "label": "Client Network", "summary": "Network to advertise to clients.", "type": "text", "value": "dualstack"},
           {"advanced": true, "default": "", "group": "network", "hidden": false, "id": "customCertificatePath", "label": "Custom certificate location", "summary": "Path to a PKCS #12 file containing a certificate and private key to enable TLS support on a custom domain.", "type": "text", "value": ""},
           {"advanced": true, "default": "", "group": "network", "hidden": false, "id": "customCertificateKey", "label": "Custom certificate encryption key", "summary": "", "type": "text", "value": ""},
           {"advanced": true, "default": "", "group": "network", "hidden": false, "id": "customCertificateDomain", "label": "Custom certificate domain", "summary": "Domain name to be published to plex.tv using your mapped port; must match a name from the custom certificate file. [IPv4 Only]", "type": "text", "value": ""},
@@ -160,7 +161,7 @@
           {"advanced": false, "default": false, "group": "", "hidden": true, "id": "MergedRecentlyAdded", "label": "", "summary": "", "type": "bool", "value": false},
           {"advanced": false, "default": false, "group": "", "hidden": true, "id": "EnableDatabaseTrace", "label": "", "summary": "", "type": "bool", "value": false}
         ],
-        "size": 151
+        "size": 152
       }
     }
   }
