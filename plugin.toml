@@ -174,13 +174,13 @@ id        = "plex:not-published"
 service   = "plex"
 title     = "Plex is not publishing itself to the internet on its own"
 category  = "network"
-request   = { method = "GET", path = "/:/prefs", accept = "application/json", varies = { "/MediaContainer/Setting/119/enumValues" = "^[0-9]+:[A-Za-z]+$" } }
+request   = { method = "GET", path = "/:/prefs", accept = "application/json", varies = { "/MediaContainer/Setting/120/enumValues" = "^[0-9]+:[A-Za-z]+$" } }
 expect    = { status = 200, json = { "/MediaContainer/Setting/[id=PublishServerOnPlexOnlineKey]/value" = false } }
 fixture   = "fixtures/prefs-not-published.json"
 timeout_s = 10
 why       = "Plex can open its own way in through plex.tv's relay, which is a second door lemonfiber did not open and does not watch."
 # The one check in this file that needs the selector, and the reason it exists.
-# This setting is not a member of anything: it is one of 151 entries of
+# This setting is not a member of anything: it is one of 152 entries of
 # `MediaContainer.Setting`, found by the `id` it carries. An index would have
 # reached it too and been wrong one release later, because nobody promised the
 # order.
