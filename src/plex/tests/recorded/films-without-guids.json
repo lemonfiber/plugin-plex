@@ -1,0 +1,16 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "Metadata": [
+      {
+        "ratingKey": "1",
+        "type": "movie",
+        "title": "Sintel",
+        "year": 2010,
+        "guid": "plex://movie/5d77688123d5a3001f4ed3df",
+        "thumb": "/library/metadata/1/thumb/1796414852",
+        "art": "/library/metadata/1/art/1796414852"
+      }
+    ]
+  }
+}

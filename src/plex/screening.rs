@@ -9,8 +9,8 @@ use async_trait::async_trait;
 use lemonfiber_adapter_kit::endpoint::form_encoded;
 use lemonfiber_adapter_kit::picture;
 use lemonfiber_ports::service::{
-    EpisodeDetail, Failure, Holds, HowFar, Image, Item, ItemDetail, ItemProgress, Medium, Picture,
-    Playback, Screening, SeasonDetail, Session, PICTURE_MOST,
+    EpisodeDetail, EpisodeNumbers, Failure, Holds, HowFar, Image, Item, ItemDetail, ItemProgress,
+    Medium, Picture, Playback, Screening, SeasonDetail, Session, PICTURE_MOST,
 };
 use serde::Deserialize;
 
@@ -25,6 +25,10 @@ const NO_DEVICES: &str = "Plex opens and ends no device's session for lemonfiber
 const FILMS_AND_SERIES: &str = "1,2";
 
 const BY_TITLE: &str = "titleSort";
+
+const FILM_CATALOGUE: &str = "tmdb://";
+
+const SERIES_CATALOGUE: &str = "tvdb://";
 
 const SESSIONS: &str = "/status/sessions";
 
@@ -69,6 +73,10 @@ pub(super) struct Metadata {
     #[serde(default)]
     grandparent_title: Option<String>,
     #[serde(default)]
+    grandparent_rating_key: Option<String>,
+    #[serde(rename = "Guid", default)]
+    guids: Vec<Guid>,
+    #[serde(default)]
     pub(super) child_count: Option<u32>,
     #[serde(default)]
     pub(super) leaf_count: Option<u32>,
@@ -81,6 +89,12 @@ pub(super) struct Metadata {
 #[derive(Deserialize, Default)]
 struct Tag {
     tag: String,
+}
+
+#[derive(Deserialize, Default)]
+struct Guid {
+    #[serde(default)]
+    id: String,
 }
 
 #[derive(Deserialize, Default)]
@@ -128,17 +142,43 @@ impl Metadata {
     }
 
     pub(super) fn item(&self) -> Item {
+        let medium = self.medium();
         Item {
             id: self.rating_key.clone(),
             title: self.title.clone(),
             year: self.year,
-            medium: self.medium(),
+            medium,
+            reference: match medium {
+                Medium::Film => self.catalogued(FILM_CATALOGUE),
+                Medium::Series => self.catalogued(SERIES_CATALOGUE),
+                Medium::Episode | Medium::Other => None,
+            },
+            episode: match (medium, self.parent_index, self.index) {
+                (Medium::Episode, Some(season), Some(number)) => {
+                    Some(EpisodeNumbers { season, number })
+                }
+                _ => None,
+            },
             holds: Holds {
                 poster: self.thumb.is_some(),
                 backdrop: self.art.is_some(),
                 plays: self.plays(),
             },
         }
+    }
+
+    fn catalogued(&self, catalogue: &str) -> Option<i64> {
+        self.guids
+            .iter()
+            .find_map(|guid| guid.id.strip_prefix(catalogue))
+            .and_then(|reference| reference.parse::<i64>().ok())
+            .filter(|reference| *reference > 0)
+    }
+
+    fn series_reference(&self) -> Option<i64> {
+        (self.medium() == Medium::Series)
+            .then(|| self.catalogued(SERIES_CATALOGUE))
+            .flatten()
     }
 
     fn overview(&self) -> Option<String> {
@@ -184,9 +224,12 @@ impl Metadata {
         }
     }
 
-    fn episode(self) -> EpisodeDetail {
+    fn episode(mut self, season: Option<u32>, reference: Option<i64>) -> EpisodeDetail {
+        self.parent_index = self.parent_index.or(season);
+        let mut item = self.item();
+        item.reference = reference;
         EpisodeDetail {
-            item: self.item(),
+            item,
             number: self.index,
             overview: self.overview(),
             minutes: self.minutes(),
@@ -236,14 +279,18 @@ impl Plex {
             .collect())
     }
 
-    async fn seasons(&self, id: &str) -> Result<Vec<SeasonDetail>, Failure> {
+    async fn seasons(
+        &self,
+        id: &str,
+        reference: Option<i64>,
+    ) -> Result<Vec<SeasonDetail>, Failure> {
         let mut seasons = Vec::new();
         for season in self.children(id).await? {
             let episodes = self
                 .children(&season.rating_key)
                 .await?
                 .into_iter()
-                .map(Metadata::episode)
+                .map(|episode| episode.episode(season.index, reference))
                 .collect();
             seasons.push(SeasonDetail {
                 id: season.rating_key,
@@ -255,7 +302,7 @@ impl Plex {
         Ok(seasons)
     }
 
-    async fn titled(&self, id: &str) -> Result<Option<ItemDetail>, Failure> {
+    async fn metadata(&self, id: &str) -> Result<Option<Metadata>, Failure> {
         if !an_id(id) {
             return Ok(None);
         }
@@ -268,15 +315,32 @@ impl Plex {
         else {
             return Ok(None);
         };
-        let Some(held) = listed.metadata.into_iter().find(|one| one.rating_key == id) else {
+        Ok(listed.metadata.into_iter().find(|one| one.rating_key == id))
+    }
+
+    async fn titled(&self, id: &str) -> Result<Option<ItemDetail>, Failure> {
+        let Some(held) = self.metadata(id).await? else {
             return Ok(None);
         };
-        let seasons = if held.medium() == Medium::Series {
-            self.seasons(id).await?
-        } else {
-            Vec::new()
-        };
-        Ok(Some(held.detail(seasons)))
+        match held.medium() {
+            Medium::Series => {
+                let seasons = self.seasons(id, held.series_reference()).await?;
+                Ok(Some(held.detail(seasons)))
+            }
+            Medium::Episode => {
+                let reference = match held.grandparent_rating_key.as_deref() {
+                    Some(series) => self
+                        .metadata(series)
+                        .await?
+                        .and_then(|series| series.series_reference()),
+                    None => None,
+                };
+                let mut titled = held.detail(Vec::new());
+                titled.item.reference = reference;
+                Ok(Some(titled))
+            }
+            Medium::Film | Medium::Other => Ok(Some(held.detail(Vec::new()))),
+        }
     }
 
     async fn pictured(&self, id: &str, which: Picture) -> Result<Option<Image>, Failure> {
@@ -309,6 +373,7 @@ impl Plex {
         let asked = form_encoded(&[
             ("type", FILMS_AND_SERIES),
             ("sort", BY_TITLE),
+            ("includeGuids", "1"),
             ("X-Plex-Container-Start", "0"),
             ("X-Plex-Container-Size", &most.to_string()),
         ]);

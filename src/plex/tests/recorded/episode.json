@@ -1,0 +1,32 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "Metadata": [
+      {
+        "ratingKey": "4",
+        "type": "episode",
+        "title": "Bushwhacked",
+        "year": 2002,
+        "index": 2,
+        "parentIndex": 1,
+        "parentRatingKey": "3",
+        "grandparentRatingKey": "2",
+        "grandparentTitle": "Firefly",
+        "guid": "plex://episode/5d9c127e4eefaa001f6449b6",
+        "Guid": [
+          {
+            "id": "imdb://tt0579528"
+          },
+          {
+            "id": "tmdb://1048595"
+          },
+          {
+            "id": "tvdb://297990"
+          }
+        ],
+        "thumb": "/library/metadata/4/thumb/1796414854",
+        "art": "/library/metadata/2/art/1796414853"
+      }
+    ]
+  }
+}

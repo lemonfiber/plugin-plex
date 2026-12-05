@@ -1,0 +1,28 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "Metadata": [
+      {
+        "ratingKey": "2",
+        "type": "show",
+        "title": "Firefly",
+        "year": 2002,
+        "index": 1,
+        "guid": "plex://show/5d9c086c7d06d9001ffd27aa",
+        "Guid": [
+          {
+            "id": "imdb://tt0303461"
+          },
+          {
+            "id": "tmdb://1437"
+          },
+          {
+            "id": "tvdb://78874"
+          }
+        ],
+        "thumb": "/library/metadata/2/thumb/1796414853",
+        "art": "/library/metadata/2/art/1796414853"
+      }
+    ]
+  }
+}
