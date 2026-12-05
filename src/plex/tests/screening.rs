@@ -190,7 +190,7 @@ async fn holdings_are_films_and_series_sorted_and_bounded_by_plex() {
         asked(&fake),
         [(
             Method::Get,
-            "/library/all?type=1%2C2&sort=titleSort&X-Plex-Container-Start=0&X-Plex-Container-Size=2"
+            "/library/all?type=1%2C2&sort=titleSort&includeGuids=1&X-Plex-Container-Start=0&X-Plex-Container-Size=2"
                 .to_owned(),
             Some(TOKEN.to_owned())
         )]
